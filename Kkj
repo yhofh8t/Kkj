@@ -1,0 +1,155 @@
+-- LocalScript: Coloque em StarterPlayer > StarterPlayerScripts
+
+local player = game.Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "AdminPanelGui"
+screenGui.Parent = playerGui
+screenGui.ResetOnSpawn = false
+
+-- Toggle Button
+local toggleButton = Instance.new("TextButton")
+toggleButton.Size = UDim2.new(0,50,0,50)
+toggleButton.Position = UDim2.new(0,20,0,80)
+toggleButton.BackgroundColor3 = Color3.fromRGB(40,40,40)
+toggleButton.Text = "⚡"
+toggleButton.TextColor3 = Color3.fromRGB(255,255,255)
+toggleButton.Font = Enum.Font.GothamBold
+toggleButton.TextScaled = true
+toggleButton.Parent = screenGui
+local toggleCorner = Instance.new("UICorner")
+toggleCorner.CornerRadius = UDim.new(0,10)
+toggleCorner.Parent = toggleButton
+
+-- Frame principal
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0,260,0,220)
+frame.Position = UDim2.new(0,80,0,80)
+frame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+frame.Visible = false
+frame.Parent = screenGui
+local frameCorner = Instance.new("UICorner")
+frameCorner.CornerRadius = UDim.new(0,10)
+frameCorner.Parent = frame
+
+-- Título
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,0,0,30)
+title.Position = UDim2.new(0,0,0,0)
+title.BackgroundTransparency = 1
+title.Text = "Painel Admin"
+title.TextColor3 = Color3.fromRGB(255,255,255)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 18
+title.Parent = frame
+
+-- ScrollingFrame para jogadores
+local scrollingFrame = Instance.new("ScrollingFrame")
+scrollingFrame.Size = UDim2.new(1,-20,0,80)
+scrollingFrame.Position = UDim2.new(0,10,0,40)
+scrollingFrame.BackgroundColor3 = Color3.fromRGB(40,40,40)
+scrollingFrame.BorderSizePixel = 0
+scrollingFrame.CanvasSize = UDim2.new(0,0,0,0)
+scrollingFrame.ScrollBarThickness = 6
+scrollingFrame.Parent = frame
+local uiListLayout = Instance.new("UIListLayout")
+uiListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+uiListLayout.Padding = UDim.new(0,2)
+uiListLayout.Parent = scrollingFrame
+
+local selectedPlayer = nil
+
+-- Atualiza lista de jogadores
+local function updatePlayerList()
+    scrollingFrame:ClearAllChildren()
+    uiListLayout.Parent = scrollingFrame
+    for _, p in pairs(game.Players:GetPlayers()) do
+        local button = Instance.new("TextButton")
+        button.Size = UDim2.new(1,0,0,25)
+        button.BackgroundColor3 = Color3.fromRGB(70,70,70)
+        button.TextColor3 = Color3.fromRGB(255,255,255)
+        button.Text = p.Name
+        button.Font = Enum.Font.Gotham
+        button.TextSize = 16
+        button.Parent = scrollingFrame
+        local corner = Instance.new("UICorner")
+        corner.CornerRadius = UDim.new(0,8)
+        corner.Parent = button
+
+        button.MouseButton1Click:Connect(function()
+            selectedPlayer = p
+            for _, btn in pairs(scrollingFrame:GetChildren()) do
+                if btn:IsA("TextButton") then
+                    btn.BackgroundColor3 = Color3.fromRGB(70,70,70)
+                end
+            end
+            button.BackgroundColor3 = Color3.fromRGB(120,120,250)
+        end)
+    end
+    scrollingFrame.CanvasSize = UDim2.new(0,0,0,#game.Players:GetPlayers()*27)
+end
+
+updatePlayerList()
+game.Players.PlayerAdded:Connect(updatePlayerList)
+game.Players.PlayerRemoving:Connect(updatePlayerList)
+
+-- Botão Jail
+local jailButton = Instance.new("TextButton")
+jailButton.Size = UDim2.new(1,-20,0,30)
+jailButton.Position = UDim2.new(0,10,0,130)
+jailButton.Text = "Jail"
+jailButton.BackgroundColor3 = Color3.fromRGB(200,50,50)
+jailButton.TextColor3 = Color3.fromRGB(255,255,255)
+jailButton.Font = Enum.Font.Gotham
+jailButton.TextSize = 16
+jailButton.Parent = frame
+local jailCorner = Instance.new("UICorner")
+jailCorner.CornerRadius = UDim.new(0,8)
+jailCorner.Parent = jailButton
+
+jailButton.MouseButton1Click:Connect(function()
+    if selectedPlayer and selectedPlayer.Character then
+        local hrp = selectedPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if hrp then
+            local jail = Instance.new("Part")
+            jail.Anchored = true
+            jail.Size = Vector3.new(10,10,10)
+            jail.Position = hrp.Position
+            jail.Color = Color3.fromRGB(100,100,100)
+            jail.Transparency = 0.2
+            jail.Parent = workspace
+            jail.CanCollide = true
+        end
+    end
+end)
+
+-- Botão Puxar Player
+local pullButton = Instance.new("TextButton")
+pullButton.Size = UDim2.new(1,-20,0,30)
+pullButton.Position = UDim2.new(0,10,0,170)
+pullButton.Text = "Puxar Player"
+pullButton.BackgroundColor3 = Color3.fromRGB(50,150,250)
+pullButton.TextColor3 = Color3.fromRGB(255,255,255)
+pullButton.Font = Enum.Font.Gotham
+pullButton.TextSize = 16
+pullButton.Parent = frame
+local pullCorner = Instance.new("UICorner")
+pullCorner.CornerRadius = UDim.new(0,8)
+pullCorner.Parent = pullButton
+
+pullButton.MouseButton1Click:Connect(function()
+    if selectedPlayer and selectedPlayer.Character and player.Character then
+        local targetHRP = selectedPlayer.Character:FindFirstChild("HumanoidRootPart")
+        local myHRP = player.Character:FindFirstChild("HumanoidRootPart")
+        if targetHRP and myHRP then
+            targetHRP.CFrame = myHRP.CFrame + Vector3.new(0,0,3)
+        end
+    end
+end)
+
+-- Toggle menu funcional
+toggleButton.MouseButton1Click:Connect(function()
+    frame.Visible = not frame.Visible
+end)
